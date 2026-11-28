@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>OUT NOW Builder</title>
+<style>
+:root{--bg:#0b0d0c;--panel:#141715;--line:#29312c;--muted:#a7b0aa;--accent:#b7ff4a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#203526 0,transparent 44%),linear-gradient(145deg,#0a0d0b,#101512 65%,#0b0d0c);color:#f7f8f7;font-family:Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.top{height:72px;border-bottom:1px solid #28332b;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#141414;position:sticky;top:0;z-index:5}
+.brand{font-weight:1000;letter-spacing:-1.2px;font-size:23px;text-shadow:0 4px 22px #0008}.brand span{color:var(--accent)}
+.topright{display:flex;gap:9px;align-items:center}.pill{font-size:10px;letter-spacing:1.5px;color:#aaa;border:1px solid #444;padding:8px 10px;border-radius:30px}
+.btn{border:1px solid #3b4a3e;background:linear-gradient(180deg,#29342c,#1b241e);color:#f7fff8;padding:12px 15px;border-radius:11px;font-size:11px;font-weight:850;letter-spacing:.45px;box-shadow:0 5px 14px #0003;transition:transform .18s,filter .18s}
+.btn.primary{background:linear-gradient(135deg,#c8ff70,#a8ef35);border-color:#c8ff70;color:#10150d;box-shadow:0 7px 22px #b7ff4a25}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.layout{display:grid;grid-template-columns:350px 1fr;min-height:calc(100vh - 62px)}
+.editor{padding:23px 20px;border-right:1px solid #263129;background:linear-gradient(180deg,#151a16,#101411);overflow:auto;max-height:calc(100vh - 62px);position:sticky;top:62px}
+.editor h2{font-size:13px;letter-spacing:2px;margin:2px 0 17px}.group{border:1px solid #29342c;background:linear-gradient(145deg,#171e19,#121713);padding:15px;border-radius:14px;margin:0 0 16px;box-shadow:0 8px 25px #0002}
+.group h3{font-size:10px;letter-spacing:1.8px;color:var(--accent);margin:0 0 15px;font-weight:900}
+.field{margin:0 0 12px}.field label{display:block;color:#bbb;font-size:11px;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;background:#0e130f;border:1px solid #344137;color:#f5f7f5;border-radius:9px;padding:12px;font-size:13px;outline:none;transition:border-color .18s,box-shadow .18s}
+.field textarea{resize:vertical;min-height:62px}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #b7ff4a1c}
+.field input[type=color]{height:38px;padding:4px}.field input[type=file]{font-size:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.check{display:flex;align-items:center;gap:8px;font-size:11px;color:#ddd;margin:9px 0}.check input{accent-color:var(--accent)}
+.preview{padding:30px;min-width:0;background:radial-gradient(ellipse at 50% 0%,#24332970,transparent 55%)}.previewhead{display:flex;align-items:center;justify-content:space-between;margin:0 auto 14px;max-width:1050px}
+.previewhead small{color:#9ba79d;font-size:10px;letter-spacing:1.7px;font-weight:800}
+.canvas{max-width:1050px;margin:auto;min-height:650px;border:1px solid #3a493d;border-radius:22px;overflow:hidden;background:#202521;box-shadow:0 32px 100px #000a}
+.public{min-height:650px;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#ffffff0b,transparent 55%),var(--pagebg,#202321)}
+.mainrow{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:620px}
+.art{position:relative;min-height:620px;background:#161616;overflow:hidden}
+.art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.artempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;background:radial-gradient(circle at 50% 40%,#555,#111 70%);font-weight:1000;font-size:clamp(40px,7vw,90px);letter-spacing:-5px;line-height:.86}
+.artempty small{display:block;font-size:10px;letter-spacing:5px;color:var(--accent);margin-top:20px}
+.release{padding:clamp(28px,4vw,58px);background:linear-gradient(145deg,var(--panelbg,#242424),#111512);display:flex;flex-direction:column;justify-content:center}
+.release .eyebrow{color:var(--accent);font-size:11px;letter-spacing:3px;font-weight:800;margin-bottom:22px}
+.release h1{font-size:clamp(36px,5vw,68px);line-height:.96;letter-spacing:-3.2px;overflow-wrap:anywhere;margin:0;text-transform:uppercase;font-weight:950}
+.artist{font-size:15px;letter-spacing:2px;color:#bbb;margin-top:17px}
+.release .sub{color:#999;font-size:11px;letter-spacing:1.5px;margin-top:22px}
+.platforms{display:flex;flex-direction:column;gap:11px;margin-top:28px}
+.platform{min-height:78px;border-radius:16px;border:1px solid #ffffff18;display:flex;align-items:center;justify-content:flex-start;gap:15px;font-weight:750;font-size:15px;color:#fff;text-decoration:none;padding:12px 19px;transition:.2s;box-shadow:0 10px 28px #0003;letter-spacing:.1px;border-color:#ffffff28}.platform .ico{width:34px;height:34px;min-width:34px;display:grid;place-items:center}.platform .ico svg{width:29px;height:29px;display:block}.platform .platform-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.platform .platform-name{font-size:15px;font-weight:800}.platform .platform-action{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;opacity:.72}
+.platform:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.platform .ico{font-size:24px;min-width:27px;text-align:center}
+.socials{display:flex;justify-content:center;gap:15px;padding:32px 15px}
+.social{width:48px;height:48px;border-radius:15px;background:#ffffff12;border:1px solid #ffffff24;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;font-weight:900}
+.social:hover{transform:scale(1.08)}
+.footer{text-align:center;color:#aaa;font-size:9px;letter-spacing:2px;padding:0 10px 22px}
+.emptyhint{font-size:12px;color:#999;line-height:1.6}
+.platform-edit{border:1px solid #383838;border-radius:8px;padding:10px;margin-bottom:9px;background:#1e1e1e}
+.platform-edit strong{font-size:11px;display:block;margin-bottom:8px}
+.platform-edit .field{margin-bottom:7px}
+.platform-edit .field:last-child{margin-bottom:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.editor{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:18px 14px}.preview{padding:17px 12px}.mainrow{grid-template-columns:1fr}.art{min-height:0;height:auto;aspect-ratio:1/1;max-height:440px}.release{padding:30px 22px}.canvas,.public{min-height:0}.artempty{font-size:65px}.top{padding:0 13px;gap:8px}.topright{gap:6px}.topright .btn{font-size:10px;padding:10px}.pill{display:none}}
+@media(max-width:430px){.platform{min-height:64px;font-size:14px}.release h1{font-size:43px}.art{min-height:0}.topright .btn{padding:9px 8px;font-size:9px}.brand{font-size:19px}.previewhead{gap:8px}.previewhead small{font-size:8px}}
+
+/* OUT NOW — REDISEÑO MINIMAL */
+:root{--bg:#f1f0eb;--panel:#fff;--line:#deddd6;--muted:#77766f;--accent:#c5f36a}
+*{box-sizing:border-box}
+body{background:#f1f0eb!important;color:#171815!important;font-family:"Trebuchet MS","Avenir Next",sans-serif!important}
+.top{height:66px!important;background:#f8f7f2!important;border-bottom:1px solid #deddd6!important;padding:0 28px!important}
+.brand{font-family:"Arial Black",Impact,sans-serif!important;font-size:21px!important;letter-spacing:-1.5px!important;text-shadow:none!important;color:#151612!important}
+.brand span:first-child{color:#687d35!important}
+.topright{gap:8px!important}
+.pill{color:#777!important;border:0!important;background:#ecebe5!important;border-radius:4px!important;font-size:9px!important}
+.btn{background:#fff!important;color:#171815!important;border:1px solid #d8d7cf!important;border-radius:5px!important;box-shadow:none!important;font-family:"Trebuchet MS",sans-serif!important;font-weight:800!important;letter-spacing:.7px!important}
+.btn.primary{background:#171815!important;color:#fff!important;border-color:#171815!important;box-shadow:none!important}
+.btn:hover{transform:translateY(-1px)!important;filter:brightness(.96)!important}
+.layout{grid-template-columns:315px 1fr!important;background:#f1f0eb!important}
+.editor{background:#f8f7f2!important;border-right:1px solid #deddd6!important;padding:22px 18px!important;max-height:calc(100vh - 66px)!important;top:66px!important}
+.editor h2{font-family:"Arial Black",Impact,sans-serif!important;font-size:11px!important;letter-spacing:1.4px!important;color:#20211d!important}
+.emptyhint{color:#77766f!important;font-family:"Trebuchet MS",sans-serif!important}
+.group{background:#fff!important;border:1px solid #e2e1da!important;border-radius:7px!important;box-shadow:none!important;padding:14px!important;margin-bottom:11px!important}
+.group h3{color:#737b52!important;font-size:9px!important;letter-spacing:1.4px!important;font-family:"Trebuchet MS",sans-serif!important}
+.field label{color:#66665f!important;font-size:10px!important;font-weight:700!important}
+.field input,.field textarea,.field select{background:#faf9f5!important;color:#171815!important;border:1px solid #dfded7!important;border-radius:4px!important;padding:11px!important;font-family:"Trebuchet MS",sans-serif!important}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#7b8e4d!important;box-shadow:0 0 0 2px #7b8e4d18!important}
+.check{color:#444!important}
+.preview{background:#e8e7e0!important;padding:28px!important}
+.previewhead small{color:#77766f!important;font-size:9px!important;letter-spacing:1.3px!important}
+.canvas{max-width:960px!important;border:1px solid #d5d4cc!important;border-radius:5px!important;background:#fff!important;box-shadow:0 8px 30px #2221!important}
+.public{background:#f8f7f2!important}
+.mainrow{grid-template-columns:1fr 1fr!important;min-height:600px!important}
+.art{background:#e5e4dc!important;min-height:600px!important}
+.art img{filter:none!important}
+.artempty{background:#e6e5dd!important;color:#171815!important;font-family:"Arial Black",Impact,sans-serif!important;letter-spacing:-4px!important}
+.artempty small{color:#77854c!important}
+.release{background:#f8f7f2!important;color:#171815!important;padding:clamp(28px,4vw,55px)!important}
+.release .eyebrow{color:#77854c!important;font-family:"Trebuchet MS",sans-serif!important;font-size:10px!important;letter-spacing:2.5px!important}
+.release h1{font-family:"Arial Black",Impact,sans-serif!important;font-weight:900!important;font-size:clamp(34px,4.2vw,60px)!important;line-height:.98!important;letter-spacing:-2.8px!important;color:#171815!important}
+.artist{font-family:"Trebuchet MS",sans-serif!important;color:#66665f!important;font-size:14px!important;letter-spacing:1.5px!important}
+.release .sub{color:#77766f!important;font-family:"Trebuchet MS",sans-serif!important;font-size:10px!important;letter-spacing:1.1px!important}
+.platforms{gap:9px!important;margin-top:24px!important}
+.platform{min-height:65px!important;border-radius:5px!important;box-shadow:none!important;border:1px solid #deddd6!important;font-family:"Trebuchet MS",sans-serif!important;font-size:14px!important;padding:10px 15px!important}
+.platform .platform-name{font-family:"Trebuchet MS",sans-serif!important;font-size:14px!important;font-weight:900!important}
+.platform .platform-action{font-size:9px!important;letter-spacing:1.2px!important}
+.platform:hover{transform:translateX(3px)!important;filter:none!important}
+.socials{padding:24px!important;gap:10px!important}
+.social{width:38px!important;height:38px!important;border-radius:5px!important;background:#eeede7!important;border:1px solid #deddd6!important;color:#222!important}
+.footer{color:#85847c!important}
+.platform-edit{background:#f8f7f2!important;border:1px solid #e0dfd8!important;border-radius:5px!important}
+.platform-edit strong{color:#222!important}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr!important}
+ .editor{position:static!important;max-height:none!important;border-right:0!important;border-bottom:1px solid #deddd6!important;padding:16px 13px!important}
+ .preview{padding:14px 0!important;background:#e8e7e0!important}
+ .canvas{border-radius:0!important;border-left:0!important;border-right:0!important;box-shadow:none!important}
+ .mainrow{grid-template-columns:1fr!important}
+ .art{min-height:0!important;height:auto!important;aspect-ratio:1/1!important;max-height:430px!important}
+ .release{padding:29px 23px 34px!important}
+ .release h1{font-size:clamp(39px,10vw,56px)!important;letter-spacing:-2px!important}
+ .top{padding:0 12px!important}
+ .topright{gap:5px!important}
+ .topright .btn{font-size:9px!important;padding:9px 8px!important}
+ .brand{font-size:18px!important}
+}
+@media(max-width:430px){
+ .topright .pill{display:none!important}
+ .previewhead{padding:0 12px!important}
+ .platform{min-height:60px!important}
+}
+
+
+/* OUT NOW theme modes: automatic monochrome contrast */
+.public[data-theme="white"]{background:#f5f4ef!important;color:#171817!important}
+.public[data-theme="white"] .release{background:#fff!important;color:#171817!important}
+.public[data-theme="white"] .release h1{color:#171817!important}
+.public[data-theme="white"] .artist{color:#777!important}
+.public[data-theme="white"] .release .sub{color:#929187!important}
+.public[data-theme="white"] .platform{background:#f0efea!important;color:#171817!important;border-color:#deddd6!important;box-shadow:none!important}
+.public[data-theme="white"] .social{background:#e8e7e1!important;color:#171817!important;border-color:#d7d6ce!important}
+.public[data-theme="white"] .footer{color:#777!important}
+.public[data-theme="black"]{background:#111!important;color:#f5f5f5!important}
+.public[data-theme="black"] .release{background:#191919!important;color:#f5f5f5!important}
+.public[data-theme="black"] .release h1{color:#fff!important}
+.public[data-theme="black"] .artist{color:#bbb!important}
+.public[data-theme="black"] .release .sub{color:#aaa!important}
+.public[data-theme="black"] .platform{background:#242424!important;color:#fff!important;border-color:#3b3b3b!important;box-shadow:none!important}
+.public[data-theme="black"] .social{background:#252525!important;color:#fff!important;border-color:#444!important}
+.public[data-theme="black"] .footer{color:#aaa!important}
+
+/* Workspace cleanup / modular navigation */
+.module-nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 17px}
+.module-link{border:1px solid #deddd6;background:#fff;color:#292a26;border-radius:5px;padding:10px 9px;text-align:left;font-size:10px;font-weight:800;letter-spacing:.2px;cursor:pointer;transition:.15s}
+.module-link:hover,.module-link.active{background:#171815;color:#fff;border-color:#171815}
+.countdown-result{padding:13px;background:#f0efea;border:1px solid #deddd6;border-radius:5px;font-size:12px;color:#333;line-height:1.5}
+.wave-preview{height:74px;display:flex;align-items:center;justify-content:center;gap:4px;background:#181a17;border-radius:6px;padding:12px;margin:10px 0;overflow:hidden}
+.wave-preview i{display:block;width:4px;height:12px;border-radius:4px;background:#c5f36a;animation:wave 1s ease-in-out infinite alternate}
+.wave-preview i:nth-child(3n){animation-delay:.2s}.wave-preview i:nth-child(4n){animation-delay:.4s}.wave-preview i:nth-child(5n){animation-delay:.6s}.wave-preview i:nth-child(2n){animation-delay:.1s}
+@keyframes wave{from{height:8px;opacity:.55}to{height:48px;opacity:1}}
+.wave-preview.paused i{animation-play-state:paused}
+@media(max-width:850px){.module-nav{grid-template-columns:repeat(2,1fr)}}
+
+
+/* Dashboard modular: inicio limpio y módulos independientes */
+.home-dashboard{max-width:980px;margin:0 auto;padding:22px 4px 30px}
+.home-kicker{font-size:9px;font-weight:900;letter-spacing:2.4px;color:#78845c;margin-bottom:18px}
+.home-dashboard h1{font-family:"Arial Black",Impact,sans-serif;font-size:clamp(32px,5vw,48px);line-height:.98;letter-spacing:-2px;margin:0;color:#191a16}
+.home-intro{font-size:12px;color:#77766f;line-height:1.6;margin:14px 0 24px;max-width:420px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dashboard-card{min-height:145px;border:1px solid #dfded7;background:#fff;border-radius:7px;padding:16px;text-align:left;color:#191a16;display:flex;flex-direction:column;align-items:flex-start;gap:7px;transition:.18s}
+.dashboard-card:hover{border-color:#9aa77a;transform:translateY(-2px);box-shadow:0 8px 22px #2221}
+.dashboard-card>span{font-size:22px;color:#78845c;margin-bottom:5px}
+.dashboard-card b{font-size:13px;font-weight:900}
+.dashboard-card small{font-size:10px;line-height:1.45;color:#77766f}
+.dashboard-card em{font-style:normal;font-size:8px;font-weight:900;letter-spacing:1.2px;color:#78845c;margin-top:auto;padding-top:8px}
+.dashboard-foot{border-top:1px solid #deddd6;margin-top:22px;padding-top:13px;font-size:8px;letter-spacing:1.3px;color:#88877f}
+.module-workspace{padding:0 0 14px;border-bottom:1px solid #deddd6;margin-bottom:16px}
+.back-home{border:0;background:transparent;color:#6d7c4c;font-size:9px;font-weight:900;letter-spacing:1px;padding:7px 0 16px;cursor:pointer}
+.module-workspace h2{margin:0 0 7px!important}
+.editor .group{display:none!important}
+.editor .group.module-visible{display:block!important}
+.editor .legacy-heading{display:none!important}
+.editor:has(.home-dashboard:not([hidden])){border-right:0;max-height:none;position:static}
+.layout{grid-template-columns:minmax(0,1fr)!important}
+.preview{display:none}
+@media(max-width:600px){.home-dashboard{padding:12px 0}.dashboard-grid{grid-template-columns:1fr 1fr;gap:8px}.dashboard-card{min-height:138px;padding:12px}.dashboard-card b{font-size:11px}.dashboard-card small{font-size:9px}}
+
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">OUT<span>NOW.</span> <span style="color:#777;font-size:10px;letter-spacing:2px">BUILDER</span></div>
+ <div class="topright"><span class="pill">EDITOR DE LANZAMIENTOS</span><button class="btn" id="apply">✓ APLICAR CAMBIOS</button><button class="btn primary" id="publish">↗ ABRIR VISTA PÚBLICA</button></div>
+</header>
+<div class="layout">
+<aside class="editor">
+ <section class="home-dashboard" id="homeDashboard">
+  <div class="home-kicker">OUT NOW STUDIO / WORKSPACE</div>
+  <h1>¿Qué vamos a crear<br>hoy?</h1>
+  <p class="home-intro">Selecciona una herramienta. Cada módulo tiene su propio espacio de trabajo.</p>
+  <div class="dashboard-grid">
+   <button class="dashboard-card" data-target="projectManager"><span>⌂</span><b>Mis lanzamientos</b><small>Crear, duplicar y administrar proyectos</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="infoGroup"><span>✎</span><b>Información</b><small>Nombre de canción, artista y textos</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="promoGroup"><span>✦</span><b>Portada / Promo Maker</b><small>Portadas y diseños promocionales</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="platformGroup"><span>↗</span><b>Smart Link</b><small>Enlaces a plataformas musicales</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="countdownGroup"><span>◷</span><b>Countdown</b><small>Cuenta atrás para el lanzamiento</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="visualizerGroup"><span>♫</span><b>Visualizer / Video</b><small>Audio y video promocional</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="socialGroup"><span>◎</span><b>Redes sociales</b><small>Conecta tus perfiles oficiales</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="designGroup"><span>◐</span><b>Diseño</b><small>Colores y apariencia de la página</small><em>ABRIR MÓDULO ↗</em></button>
+   <button class="dashboard-card" data-target="projectToolsGroup"><span>⚙</span><b>Proyecto y exportación</b><small>Guardar, exportar o reiniciar</small><em>ABRIR MÓDULO ↗</em></button>
+  </div>
+  <div class="dashboard-foot">EDITOR LOCAL · TUS PROYECTOS SE GUARDAN EN ESTE DISPOSITIVO</div>
+ </section>
+ <div class="module-workspace" id="moduleWorkspace" hidden>
+  <button class="back-home" id="backHome">← VOLVER AL INICIO</button>
+  <h2 id="moduleHeading">MÓDULO</h2>
+  <p class="emptyhint" id="moduleDescription">Edita este apartado de tu lanzamiento.</p>
+ </div>
+ <h2 class="legacy-heading">✦ OUT NOW STUDIO</h2><p class="emptyhint" style="margin:-8px 0 16px">Editor local · sin cuentas ni conexiones externas</p>
+ <section class="group" id="projectManager">
+  <h3>00 — MIS LANZAMIENTOS</h3>
+  <div class="field"><label>Seleccionar lanzamiento</label><select id="projectSelect" style="width:100%;background:#222;border:1px solid #393939;color:#fff;border-radius:7px;padding:10px;font-size:12px"></select></div>
+  <div class="actions"><button class="btn primary" id="newProject">＋ NUEVO</button><button class="btn" id="duplicateProject">DUPLICAR</button><button class="btn" id="deleteProject">ELIMINAR</button></div>
+  <p class="emptyhint" style="margin-top:10px">Crea y administra varias páginas de lanzamiento desde el mismo editor.</p>
+ </section>
+ <h2>✦ PERSONALIZA TU LANZAMIENTO</h2>
+ <section class="group" id="infoGroup">
+  <h3>01 — INFORMACIÓN</h3>
+  <div class="field"><label>Nombre de la canción</label><input id="title" value="SALVATE A TI MISMO"></div>
+  <div class="field"><label>Nombre del artista</label><input id="artist" value="ARTISTA NAME"></div>
+  <div class="field"><label>Texto pequeño / fecha de lanzamiento</label><input id="subtitle" value="ELIGE TU PLATAFORMA FAVORITA"></div>
+  <div class="field"><label>Etiqueta superior</label><input id="eyebrow" value="OUT NOW"></div>
+ </section>
+ <section class="group" id="promoGroup">
+  <h3>02 — PORTADA / PROMO MAKER</h3>
+  <div class="field"><label>Subir imagen de portada</label><input type="file" id="coverFile" accept="image/*"></div>
+  <div class="field"><label>Texto si no hay portada</label><input id="coverText" value="OUT NOW"></div>
+  <div class="field"><label>Formato de portada</label><select id="coverRatio"><option value="1 / 1">Cuadrada · 1:1 (recomendada)</option><option value="4 / 5">Vertical · 4:5</option><option value="3 / 2">Horizontal · 3:2</option><option value="16 / 9">Panorámica · 16:9</option></select></div>
+  <div class="field"><label>Cómo encajar la imagen</label><select id="coverFit"><option value="cover">Rellenar marco (recorta bordes)</option><option value="contain">Mostrar imagen completa</option></select></div>
+  <p class="emptyhint">La portada musical suele ser cuadrada (1:1). Usa «Mostrar imagen completa» para evitar recortes.</p>
+  <button class="btn" id="removeCover">Quitar portada</button>
+  <div style="height:10px"></div>
+  <div class="field"><label>Estilo de portada promocional</label><select id="promoStyle"><option value="editorial">Editorial · limpio y premium</option><option value="noir">Noir · cinematográfico</option><option value="underground">Underground · rap / street</option><option value="lime">Lime · moderno y minimal</option></select></div>
+  <button class="btn primary" id="generatePromo">✦ GENERAR PORTADA PROMOCIONAL</button>
+  <button class="btn" id="promoPack" style="width:100%;margin-top:8px">▦ GENERAR PACK PROMOCIONAL · 4 DISEÑOS</button>
+  <button class="btn" id="shareStory" style="width:100%;margin-top:8px">↗ COMPARTIR EN HISTORIAS</button>
+  <p class="emptyhint">Diseños verticales 1080 × 1920, con composición, tipografía y contraste adaptados al estilo seleccionado.</p>
+ </section>
+ <section class="group" id="platformGroup">
+  <h3>03 — PLATAFORMAS / SMART LINK</h3>
+  <p class="emptyhint" style="margin-bottom:12px">Activa las plataformas que quieras y pega el enlace real de tu lanzamiento.</p>
+  <div id="platformEditor"></div>
+  <button class="btn" id="addPlatform">＋ AÑADIR PLATAFORMA</button>
+ </section>
+ <section class="group" id="countdownGroup">
+  <h3>04 — COUNTDOWN</h3>
+  <div class="field"><label>Fecha de lanzamiento</label><input type="date" id="releaseDate"></div>
+  <div id="countdownResult" class="countdown-result">Selecciona la fecha de tu lanzamiento para calcular la cuenta atrás.</div>
+  <div class="actions" style="margin-top:8px"><button class="btn primary" id="countdownToday" style="flex:1">LANZAMIENTO HOY</button><button class="btn" id="countdownPromo" style="flex:1">GENERAR PROMO COUNTDOWN</button></div>
+ </section>
+ <section class="group" id="visualizerGroup">
+  <h3>05 — VISUALIZER · VIDEO STUDIO</h3>
+  <div class="field"><label>Sube una canción para escucharla</label><input type="file" id="audioFile" accept="audio/*"></div>
+  <audio id="audioPreview" controls style="width:100%;display:none"></audio>
+  <div class="wave-preview" id="wavePreview" aria-label="Visualizador decorativo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="field"><label>Estilo de video</label><select id="videoStyle"><option value="cinematic">Cinematic · lento y dramático</option><option value="pulse">Pulse · energía y ritmo</option><option value="minimal">Minimal · editorial</option></select></div><div class="field"><label>Duración del video (segundos)</label><select id="videoDuration"><option value="15">15 segundos</option><option value="20">20 segundos</option><option value="30">30 segundos</option></select></div><button class="btn primary" id="renderVideo" style="width:100%">◉ GENERAR VIDEO PROMOCIONAL</button><p class="emptyhint">Genera un video vertical con animación de portada, tipografía, partículas y barras reactivas al audio. Exporta WebM; puede requerir conversión a MP4 para algunas redes.</p>
+ </section>
+ <section class="group" id="socialGroup">
+  <h3>06 — REDES SOCIALES</h3>
+  <div class="field"><label>Instagram URL</label><input id="instagram" placeholder="https://instagram.com/tuusuario"></div>
+  <div class="field"><label>YouTube URL</label><input id="youtube" placeholder="https://youtube.com/@tuusuario"></div>
+  <div class="field"><label>TikTok URL</label><input id="tiktok" placeholder="https://tiktok.com/@tuusuario"></div>
+  <div class="field"><label>Spotify artista URL</label><input id="spotify" placeholder="https://open.spotify.com/artist/..."></div>
+ </section>
+ <section class="group" id="designGroup">
+  <h3>07 — DISEÑO</h3>
+  <div class="field"><label>Modo de página</label><select id="themeMode"><option value="custom">Personalizado</option><option value="white">Blanco · letras negras</option><option value="black">Negro · letras blancas</option></select></div>
+  <p class="emptyhint">Los modos blanco y negro cambian automáticamente fondo, paneles y texto para mantener el contraste.</p>
+  <div class="two">
+   <div class="field"><label>Fondo general</label><input type="color" id="pagebg" value="#292929"></div>
+   <div class="field"><label>Panel plataformas</label><input type="color" id="panelbg" value="#242424"></div>
+   <div class="field"><label>Color de acento</label><input type="color" id="accent" value="#b7ff4a"></div>
+   <div class="field"><label>Color texto</label><input type="color" id="textcolor" value="#ffffff"></div>
+  </div>
+  <label class="check"><input type="checkbox" id="showFooter" checked> Mostrar pie de página</label>
+  <div class="field"><label>Texto del pie de página</label><input id="footerText" value="© 2026 · TODOS LOS DERECHOS RESERVADOS"></div>
+ </section>
+ <section class="group" id="projectToolsGroup">
+  <h3>08 — TU PROYECTO</h3>
+  <div class="actions">
+   <button class="btn" id="save">GUARDAR EN ESTE DISPOSITIVO</button>
+   <button class="btn primary" id="downloadPublicPage">↗ EXPORTAR PÁGINA PÚBLICA</button>
+   <button class="btn" id="reset">REINICIAR</button>
+  </div>
+  <p class="emptyhint" style="margin-top:10px">Tus proyectos se guardan en este navegador. «Abrir vista pública» muestra cómo verá el lanzamiento la gente, sin descargar archivos ni conectarse a servicios externos.</p>
+ </section>
+</aside>
+<main class="preview">
+ <div class="previewhead"><small>VISTA PREVIA DE LA PÁGINA PÚBLICA</small><small id="status">CAMBIOS SIN APLICAR</small></div>
+ <div class="canvas" id="canvas">
+  <div class="public" id="public">
+   <div class="mainrow">
+    <div class="art" id="art"><div class="artempty" id="artempty">OUT<br>NOW<small>NEW RELEASE</small></div></div>
+    <section class="release">
+     <div class="eyebrow" id="vEyebrow">OUT NOW</div>
+     <h1 id="vTitle">SALVATE A TI MISMO</h1>
+     <div class="artist" id="vArtist">ARTISTA NAME</div>
+     <div class="sub" id="vSubtitle">ELIGE TU PLATAFORMA FAVORITA</div>
+     <div class="platforms" id="platforms"></div>
+    </section>
+   </div>
+   <div class="socials" id="socials"></div>
+   <div class="footer" id="vFooter">© 2026 · TODOS LOS DERECHOS RESERVADOS</div>
+  </div>
+ </div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const defaults=[
+ {name:'Spotify',label:'Pre-Save',icon:'◉',color:'#65ce78',url:'',on:true},
+ {name:'Apple Music',label:'Pre-Add',icon:'♫',color:'#e74360',url:'',on:true},
+ {name:'Pre-Order',label:'Pre-Order',icon:'★',color:'#ffffff',url:'',on:true},
+ {name:'Deezer',label:'Pre-Save',icon:'▥',color:'#ffffff',url:'',on:true},
+ {name:'TIDAL',label:'Pre-Save',icon:'◆',color:'#ffffff',url:'',on:true}
+];
+let platforms=JSON.parse(JSON.stringify(defaults)),coverData='';
+let projects=[],activeProjectId='';
+const ids=['title','artist','subtitle','eyebrow','coverText','coverRatio','coverFit','instagram','youtube','tiktok','spotify','pagebg','panelbg','accent','textcolor','themeMode','footerText','showFooter','promoStyle'];
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeUrl(s){try{let u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function renderPlatformEditor(){
+ $('platformEditor').innerHTML=platforms.map((p,i)=>`<div class="platform-edit">
+ <strong>${esc(p.name)}</strong>
+ <label class="check"><input type="checkbox" data-i="${i}" data-k="on" ${p.on?'checked':''}> Mostrar botón</label>
+ <div class="field"><label>Nombre / plataforma</label><input data-i="${i}" data-k="name" value="${esc(p.name)}"></div>
+ <div class="two"><div class="field"><label>Texto del botón</label><input data-i="${i}" data-k="label" value="${esc(p.label)}"></div><div class="field"><label>Icono / símbolo</label><input data-i="${i}" data-k="icon" value="${esc(p.icon)}"></div></div>
+ <div class="two"><div class="field"><label>Color del botón</label><input type="color" data-i="${i}" data-k="color" value="${p.color}"></div><div class="field"><label>Enlace de destino</label><input data-i="${i}" data-k="url" placeholder="https://..." value="${esc(p.url)}"></div></div>
+ <button class="btn" data-remove="${i}" style="padding:7px 10px">ELIMINAR</button></div>`).join('');
+ $('platformEditor').querySelectorAll('[data-i]').forEach(el=>el.addEventListener('input',e=>{
+  let i=+e.target.dataset.i,k=e.target.dataset.k;
+  platforms[i][k]=k==='on'?e.target.checked:e.target.value;render();
+ }));
+ $('platformEditor').querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{platforms.splice(+el.dataset.remove,1);renderPlatformEditor();render()});
+}
+function platformLogo(name){
+ const n=String(name||'').toLowerCase();
+ if(n.includes('youtube')) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>';
+ if(n.includes('spotify')) return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M5.2 9c4.8-1.4 10.5-.9 14.1 1.3M6.1 12.2c4-1.1 8.7-.6 11.8 1.2M7 15.2c3.2-.8 6.7-.4 9.2 1" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round"/></svg>';
+ if(n.includes('apple')) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.7 12.8c0-2.2 1.8-3.3 1.9-3.4a4.1 4.1 0 0 0-3.2-1.7c-1.4-.1-2.7.8-3.4.8s-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.1 9.3.7 1.1 1.5 2.3 2.6 2.2 1-.1 1.4-.7 2.7-.7s1.7.7 2.8.7 1.8-1.1 2.5-2.2a9.7 9.7 0 0 0 1.1-2.3 4 4 0 0 1-2.3-4.2ZM14.5 6.3A4 4 0 0 0 15.4 3a4.2 4.2 0 0 0-2.8 1.5 3.8 3.8 0 0 0-.9 3.2 3.5 3.5 0 0 0 2.8-1.4Z"/></svg>';
+ if(n.includes('soundcloud')) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 14h1v5H1zm2-2h1v7H3zm2-2h1v9H5zm2-2h1v11H7zm2-1c1-.8 2.2-1.2 3.5-1.2 3.5 0 6.3 2.7 6.3 6.1 0 .3 0 .7-.1 1h.8a2.8 2.8 0 1 1 0 5.6H9z"/></svg>';
+ if(n.includes('deezer')) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 15h5v4H1zm6-4h5v8H7zm6-4h5v12h-5zm6-4h5v16h-5z"/></svg>';
+ if(n.includes('tidal')) return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m6 3 3 3-3 3-3-3zm6 0 3 3-3 3-3-3zm6 0 3 3-3 3-3-3zM6 9l3 3-3 3-3-3zm6 0 3 3-3 3-3-3zm6 0 3 3-3 3-3-3z"/></svg>';
+ return `<span style="font-size:25px;font-weight:900">${esc((name||'♫').slice(0,1).toUpperCase())}</span>`;
+}
+function render(){
+ $('vTitle').textContent=$('title').value||'NOMBRE DE CANCIÓN';
+ $('vArtist').textContent=$('artist').value||'ARTISTA';
+ $('vSubtitle').textContent=$('subtitle').value;
+ $('vEyebrow').textContent=$('eyebrow').value;
+ $('artempty').innerHTML=esc($('coverText').value||'OUT NOW').replace(/\n/g,'<br>')+'<small>NEW RELEASE</small>';
+ $('public').style.setProperty('--cover-ratio',$('coverRatio').value||'1 / 1');$('art').style.aspectRatio=$('coverRatio').value||'1 / 1';$('art').style.minHeight='0';$('art').style.height='auto';if(coverData){$('art').querySelector('img')?.remove();let im=document.createElement('img');im.src=coverData;im.style.objectFit=$('coverFit').value||'cover';$('art').prepend(im);$('artempty').style.display='none'}
+ else{$('art').querySelector('img')?.remove();$('artempty').style.display='flex'}
+ $('public').style.setProperty('--pagebg',$('pagebg').value);
+ $('public').style.setProperty('--panelbg',$('panelbg').value);
+ $('public').style.setProperty('--accent',$('accent').value);
+ $('public').style.color=$('textcolor').value;
+ const mode=$('themeMode').value||'custom'; $('public').dataset.theme=mode;
+ if(mode==='white'){ $('public').style.setProperty('--pagebg','#f5f4ef');$('public').style.setProperty('--panelbg','#fff');$('public').style.setProperty('--accent','#7c9147');$('public').style.color='#171817'; }
+ if(mode==='black'){ $('public').style.setProperty('--pagebg','#111111');$('public').style.setProperty('--panelbg','#191919');$('public').style.setProperty('--accent','#b7b7b7');$('public').style.color='#f5f5f5'; }
+ $('platforms').innerHTML=platforms.filter(p=>p.on).map(p=>{
+  let url=safeUrl(p.url);
+  return `<a class="platform" ${url?`href="${esc(url)}" target="_blank" rel="noopener"`:'href="#" data-no-link="1"'} style="background:${p.color};color:${contrast(p.color)}"><span class="ico">${platformLogo(p.name)}</span><span class="platform-copy"><span class="platform-name">${esc(p.name)}</span><span class="platform-action">${esc(p.label)}</span></span></a>`
+ }).join('');
+ $('platforms').querySelectorAll('[data-no-link]').forEach(a=>a.onclick=e=>{e.preventDefault();alert('Agrega el enlace de esta plataforma en el editor para activar el botón.')});
+ let socials=[['instagram','◎'],['youtube','▶'],['tiktok','♪'],['spotify','◉']];
+ $('socials').innerHTML=socials.filter(([id])=>safeUrl($(id).value)).map(([id,ico])=>`<a class="social" href="${esc(safeUrl($(id).value))}" target="_blank" rel="noopener" aria-label="${id}">${ico}</a>`).join('');
+ $('vFooter').textContent=$('footerText').value;$('vFooter').style.display=$('showFooter').checked?'block':'none';
+}
+function contrast(hex){let h=hex.replace('#','');let r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return (r*299+g*587+b*114)/1000>150?'#111':'#fff'}
+ids.forEach(id=>$(id).addEventListener('input',()=>{render();$('status').textContent='GUARDANDO…';saveActiveProject();$('status').textContent='GUARDADO EN ESTE DISPOSITIVO ✓'}));
+$('coverFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{coverData=r.result;render()};r.readAsDataURL(f)});
+$('removeCover').onclick=()=>{coverData='';$('coverFile').value='';render()};
+$('addPlatform').onclick=()=>{platforms.push({name:'Nueva plataforma',label:'Escuchar ahora',icon:'♫',color:'#ffffff',url:'',on:true});renderPlatformEditor();render()};
+function snapshot(){let data={};ids.forEach(id=>data[id]=$(id).type==='checkbox'?$(id).checked:$(id).value);return {data,platforms,coverData}}
+function load(s){if(!s)return;ids.forEach(id=>{if(s.data&&s.data[id]!==undefined){if($(id).type==='checkbox')$(id).checked=s.data[id];else $(id).value=s.data[id]}});platforms=s.platforms||defaults;coverData=s.coverData||'';renderPlatformEditor();render()}
+function projectName(){return (($('title').value||'Nuevo lanzamiento')+' — '+($('artist').value||'Artista')).trim()}
+function persistProjects(){try{localStorage.setItem('outnow-projects',JSON.stringify(projects));localStorage.setItem('outnow-active-project',activeProjectId);return true}catch(e){alert('No se pudo guardar. La portada puede ser demasiado grande; prueba con una imagen más ligera.');return false}}
+function saveActiveProject(){let p=projects.find(x=>x.id===activeProjectId);if(!p){p={id:String(Date.now()),state:snapshot()};projects.push(p);activeProjectId=p.id}p.name=projectName();p.state=snapshot();persistProjects();renderProjectSelect()}
+function renderProjectSelect(){let sel=$('projectSelect');sel.innerHTML=projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name||'Lanzamiento sin nombre')}</option>`).join('');if(activeProjectId)sel.value=activeProjectId}
+function freshProject(){ids.forEach(id=>{if($(id).type==='checkbox')$(id).checked=id==='showFooter';else $(id).value=({title:'NOMBRE DE CANCIÓN',artist:'ARTISTA',subtitle:'ELIGE TU PLATAFORMA FAVORITA',eyebrow:'OUT NOW',coverText:'OUT NOW',coverRatio:'1 / 1',coverFit:'cover',pagebg:'#292929',panelbg:'#242424',accent:'#b7ff4a',textcolor:'#ffffff',themeMode:'custom',footerText:'© 2026 · TODOS LOS DERECHOS RESERVADOS'})[id]??''});platforms=JSON.parse(JSON.stringify(defaults));coverData='';$('coverFile').value='';renderPlatformEditor();render()}
+$('save').onclick=()=>{saveActiveProject();$('status').textContent='LANZAMIENTO GUARDADO ✓';alert('Lanzamiento guardado en este dispositivo.')};
+$('projectSelect').onchange=()=>{let chosen=$('projectSelect').value;saveActiveProject();activeProjectId=chosen;let p=projects.find(x=>x.id===activeProjectId);if(p)load(p.state);renderProjectSelect();$('status').textContent='LANZAMIENTO CARGADO ✓'};
+$('newProject').onclick=()=>{saveActiveProject();activeProjectId=String(Date.now());freshProject();projects.push({id:activeProjectId,name:'Nuevo lanzamiento',state:snapshot()});persistProjects();renderProjectSelect();$('status').textContent='NUEVO LANZAMIENTO'};
+$('duplicateProject').onclick=()=>{saveActiveProject();let copy={id:String(Date.now()),name:projectName()+' (copia)',state:snapshot()};projects.push(copy);activeProjectId=copy.id;persistProjects();renderProjectSelect();$('status').textContent='LANZAMIENTO DUPLICADO ✓'};
+$('deleteProject').onclick=()=>{if(projects.length<=1){alert('Debes conservar al menos un lanzamiento.');return}if(!confirm('¿Eliminar este lanzamiento guardado?'))return;projects=projects.filter(p=>p.id!==activeProjectId);activeProjectId=projects[0].id;load(projects[0].state);persistProjects();renderProjectSelect();$('status').textContent='LANZAMIENTO ELIMINADO'};
+$('reset').onclick=()=>{if(confirm('¿Reiniciar los campos de este lanzamiento?')){freshProject();$('status').textContent='CAMPOS REINICIADOS'}};
+function buildStandalone(){
+ const s=snapshot();
+ // The exported page is a clean public landing page, not the editor.
+ const cfg=JSON.stringify(s).replace(/</g,'\\u003c').replace(/<\/script/gi,'<\\/script');
+ return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f4f2ec"><title>${esc($('title').value)} — ${esc($('artist').value)}</title><style>
+ *{box-sizing:border-box}
+ :root{color-scheme:light}
+ body{margin:0;background:#f1f0eb;color:#171914;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+ body[data-theme="white"]{background:#f5f4ef;color:#171817}
+ body[data-theme="white"] .release-card{background:#fff;border-color:#deddd6}
+ body[data-theme="white"] h1{color:#171817}
+ body[data-theme="white"] .platform{background:#f0efea;color:#171817;border-color:#deddd6}
+ body[data-theme="white"] .social{background:#e8e7e1;color:#171817;border-color:#d7d6ce}
+ body[data-theme="black"]{background:#111;color:#f5f5f5}
+ body[data-theme="black"] .release-card{background:#191919;border-color:#3b3b3b}
+ body[data-theme="black"] h1{color:#fff}
+ body[data-theme="black"] .platform{background:#242424;color:#fff;border-color:#3b3b3b}
+ body[data-theme="black"] .social{background:#252525;color:#fff;border-color:#444}
+ body[data-theme="black"] .cover-tag{background:#242424;color:#fff}
+ .page{max-width:1040px;margin:0 auto;padding:34px 28px 26px}
+ .masthead{display:flex;justify-content:space-between;align-items:center;padding:0 2px 18px;border-bottom:1px solid #d7d6ce}
+ .wordmark{font-size:14px;font-weight:900;letter-spacing:3px}.wordmark span{color:#81964e}
+ .edition{font-size:9px;letter-spacing:2px;color:#797a70;font-weight:700}
+ .release-card{margin-top:22px;background:#fbfaf6;border:1px solid #deddd5;display:grid;grid-template-columns:1.05fr .95fr;min-height:580px}
+ .cover{position:relative;min-height:0;aspect-ratio:${s.data.coverRatio||'1 / 1'};background:#d9d9d2;overflow:hidden}
+ .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:${s.data.coverFit||'cover'};object-position:center}
+ .cover-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px;font-size:72px;font-weight:900;letter-spacing:-5px;color:#262820}
+ .cover-tag{position:absolute;left:22px;top:22px;background:#f6f5ee;color:#171914;padding:9px 12px;font-size:9px;letter-spacing:2px;font-weight:900}
+ .details{padding:clamp(30px,5vw,58px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+ .eyebrow{font-size:10px;letter-spacing:3px;font-weight:900;color:#788d46;margin-bottom:20px}
+ h1{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(40px,5vw,64px);line-height:.98;letter-spacing:-2px;margin:0;color:#171914;overflow-wrap:anywhere}
+ .artist{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#77786f;margin-top:18px;font-weight:700}
+ .subtitle{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#929187;margin-top:26px}
+ .platforms{display:grid;gap:9px;margin-top:22px}
+ .platform{min-height:62px;display:flex;align-items:center;gap:14px;padding:10px 14px;text-decoration:none;color:#1b1d18;background:#f1f0eb;border:1px solid #e0dfd7;border-left:4px solid var(--brand,#a6ce5a);transition:background .18s,transform .18s}
+ .platform:hover{background:#e9e8e0;transform:translateX(3px)}
+ .ico{width:30px;height:30px;display:grid;place-items:center;flex:none;color:var(--brand,#222)}
+ .ico svg{width:26px;height:26px;display:block}
+ .platform-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+ .platform-name{font-size:13px;font-weight:900;letter-spacing:.3px}
+ .platform-action{font-size:9px;color:#77786f;letter-spacing:1.5px;text-transform:uppercase}
+ .arrow{margin-left:auto;color:#85867c;font-size:19px}
+ .socials{display:flex;justify-content:flex-start;gap:8px;padding:18px 0 0}
+ .social{width:35px;height:35px;display:grid;place-items:center;text-decoration:none;color:#34362f;background:#e7e6de;border:1px solid #d8d7cf;font-weight:800;font-size:14px}
+ .footer{text-align:center;color:#85867d;font-size:9px;letter-spacing:2px;padding:19px 0 0}
+ @media(max-width:700px){
+  .page{padding:0 0 20px}
+  .masthead{height:56px;padding:0 20px;background:#f8f7f2}
+  .edition{font-size:8px}
+  .release-card{margin:0;border:0;grid-template-columns:1fr}
+  .cover{min-height:0;height:auto;aspect-ratio:${s.data.coverRatio||'1 / 1'};max-height:460px}
+  .cover-tag{left:16px;top:16px}
+  .details{padding:28px 22px 26px}
+  .eyebrow{margin-bottom:15px}
+  h1{font-size:clamp(39px,10vw,54px);letter-spacing:-1.6px}
+  .artist{margin-top:13px;font-size:12px}
+  .subtitle{margin-top:21px}
+  .platforms{margin-top:17px;gap:8px}
+  .platform{min-height:59px;padding:9px 12px}
+  .socials{padding-top:17px}
+  .footer{padding:16px 18px 0}
+ }
+ </style></head><body data-theme="${s.data.themeMode||'custom'}"><main class="page">
+ <header class="masthead"><div class="wordmark"><span>OUT</span> NOW</div><div class="edition">MUSIC RELEASE</div></header>
+ <article class="release-card">
+  <div class="cover">${s.coverData?'<img src="'+s.coverData+'" alt="Portada de '+esc(s.data.title)+'">':'<div class="cover-empty">'+esc(s.data.coverText||'OUT NOW')+'</div>'}<div class="cover-tag">NEW RELEASE</div></div>
+  <section class="details"><div class="eyebrow">${esc(s.data.eyebrow)}</div><h1>${esc(s.data.title)}</h1><div class="artist">${esc(s.data.artist)}</div><div class="subtitle">${esc(s.data.subtitle)}</div>
+  <nav class="platforms" aria-label="Escuchar lanzamiento">${s.platforms.filter(p=>p.on).map(p=>{let u=safeUrl(p.url);return '<a class="platform" style="--brand:'+p.color+'" '+(u?'href="'+esc(u)+'" target="_blank" rel="noopener"':'href="#" onclick="alert(&quot;Enlace no configurado&quot;);return false"')+'><span class="ico">'+platformLogo(p.name)+'</span><span class="platform-copy"><span class="platform-name">'+esc(p.name)+'</span><span class="platform-action">'+esc(p.label)+'</span></span><span class="arrow">↗</span></a>'}).join('')}</nav>
+  <div class="socials">${[['instagram','◎'],['youtube','▶'],['tiktok','♪'],['spotify','◉']].filter(([id])=>safeUrl(s.data[id])).map(([id,ico])=>'<a class="social" aria-label="'+id+'" href="'+esc(safeUrl(s.data[id]))+'" target="_blank" rel="noopener">'+ico+'</a>').join('')}</div>
+  </section>
+ </article>${s.data.showFooter?'<footer class="footer">'+esc(s.data.footerText)+'</footer>':''}
+ </main></body></html>`;
+}
+
+function exportPublicPage(share=false){
+ render();saveActiveProject();
+ const html=buildStandalone();
+ const safeTitle=(($('title').value||'out-now').trim().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'out-now');
+ const filename=safeTitle+'-pagina-publica.html';
+ const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+ if(share&&navigator.share&&navigator.canShare){try{const file=new File([blob],filename,{type:'text/html'});if(navigator.canShare({files:[file]})){navigator.share({files:[file],title:projectName(),text:'Página pública del lanzamiento'}).then(()=>{$('status').textContent='PÁGINA COMPARTIDA ✓'}).catch(e=>{if(e.name!=='AbortError')downloadHTML()});return}}catch(e){}}
+ downloadHTML();
+ function downloadHTML(){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$('status').textContent='PÁGINA HTML EXPORTADA ✓';alert('Página pública exportada. Súbela a GitHub Pages para obtener el enlace público que podrás compartir.');}
+}
+$('downloadPublicPage').onclick=()=>exportPublicPage(true);
+function downloadPromoCover(share=false){
+ const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const style=$('promoStyle')?.value||'editorial', title=($('title').value||'NEW RELEASE').trim().toUpperCase(), artist=($('artist').value||'ARTIST').trim().toUpperCase(), accent=$('accent').value||'#c5f36a';
+ const drawText=(txt,x,y,size,color,weight='800',spacing=0)=>{c.save();c.font=`${weight} ${size}px Arial,sans-serif`;c.fillStyle=color;c.textBaseline='alphabetic';if(!spacing)c.fillText(txt,x,y);else{let xx=x;for(const ch of txt){c.fillText(ch,xx,y);xx+=c.measureText(ch).width+spacing}}c.restore()};
+ const wrap=(txt,maxWidth,font)=>{c.save();c.font=font;let lines=[],line='';for(const w of txt.split(/\s+/)){let t=line?line+' '+w:w;if(c.measureText(t).width>maxWidth&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);c.restore();return lines};
+ const rounded=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r);};
+ const imageDraw=(im,x,y,w,h,fit='cover')=>{if(!im)return;let scale=fit==='contain'?Math.min(w/im.width,h/im.height):Math.max(w/im.width,h/im.height),dw=im.width*scale,dh=im.height*scale;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh);c.restore()};
+ const finish=()=>{c.save();if(style==='editorial'){
+   c.fillStyle='#f2f0e8';c.fillRect(0,0,W,H);drawText('OUT NOW',76,104,29,'#25251f','900',7);c.fillStyle='#8b8b80';c.fillRect(76,132,W-152,2);
+   if(im)imageDraw(im,76,200,928,960,'cover');else{c.fillStyle='#dad8cf';c.fillRect(76,200,928,960);drawText('NEW RELEASE',110,690,58,'#292922','900',4)}
+   c.fillStyle='#7d8e4b';c.fillRect(76,1215,110,8);let lines=wrap(title,920,'900 86px Arial');let y=1325;lines.slice(0,3).forEach(line=>{drawText(line,76,y,86,'#191a17','900',-1);y+=94});drawText(artist,80,y+35,34,'#77776d','700',5);drawText('LISTEN NOW  ↗',80,H-140,25,'#191a17','900',3);drawText('NEW MUSIC / '+( $('subtitle').value||'OUT NOW').toUpperCase().slice(0,38),80,H-72,16,'#77776d','700',3);
+ }else if(style==='noir'){
+   if(im)imageDraw(im,0,0,W,H,'cover');else{c.fillStyle='#171717';c.fillRect(0,0,W,H)}let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.22)');g.addColorStop(.36,'rgba(0,0,0,.08)');g.addColorStop(.62,'rgba(0,0,0,.4)');g.addColorStop(1,'rgba(0,0,0,.94)');c.fillStyle=g;c.fillRect(0,0,W,H);drawText('OUT NOW',72,128,27,'#fff','900',7);c.fillStyle='#ffffff55';c.fillRect(72,158,936,2);let lines=wrap(title,920,'900 92px Arial');let y=H-470;lines.slice(0,3).forEach(line=>{drawText(line,72,y,92,'#fff','900',-1);y+=103});drawText(artist,78,y+30,32,'#e0e0e0','700',5);drawText('LISTEN NOW  ↗',78,H-110,22,'#fff','900',3);
+ }else if(style==='underground'){
+   c.fillStyle='#121212';c.fillRect(0,0,W,H);c.fillStyle='#f2f0e8';c.fillRect(52,52,W-104,H-104);c.fillStyle='#c7332b';c.fillRect(52,52,18,H-104);drawText('OUT NOW / MUSIC',100,132,23,'#1b1b1b','900',5);if(im)imageDraw(im,100,190,880,850,'cover');else{c.fillStyle='#d5d2c8';c.fillRect(100,190,880,850)}c.fillStyle='#c7332b';c.fillRect(100,1090,880,12);let lines=wrap(title,850,'900 86px Arial');let y=1225;lines.slice(0,3).forEach(line=>{drawText(line,100,y,86,'#151515','900',-2);y+=95});drawText(artist,102,y+28,30,'#c7332b','900',4);drawText('AVAILABLE NOW',100,H-150,22,'#191919','900',4);
+ }else{
+   c.fillStyle='#d7f26b';c.fillRect(0,0,W,H);drawText('OUT NOW',70,110,27,'#121510','900',7);c.fillStyle='#121510';c.fillRect(70,145,W-140,6);if(im)imageDraw(im,70,205,940,1030,'cover');else{c.fillStyle='#f3f4e8';c.fillRect(70,205,940,1030);drawText('NEW RELEASE',120,740,60,'#121510','900',4)}let lines=wrap(title,920,'900 84px Arial');let y=1375;lines.slice(0,3).forEach(line=>{drawText(line,70,y,84,'#121510','900',-1);y+=91});drawText(artist,74,y+35,30,'#31382b','800',5);drawText('STREAM / DOWNLOAD ↗',74,H-100,23,'#121510','900',3);
+ }
+ // Added campaign-specific finishing details
+ if(style==='editorial'){c.save();c.fillStyle='#191a17';c.fillRect(850,185,154,154);drawText('01',875,292,88,'#f2f0e8','900',-4);c.fillStyle='#7d8e4b';c.fillRect(76,1168,928,2);c.restore()}else if(style==='noir'){c.save();c.strokeStyle='#ffffff66';c.lineWidth=2;c.beginPath();c.arc(540,720,430,0,Math.PI*2);c.stroke();c.fillStyle='#ffffff';c.fillRect(72,180,8,440);drawText('N° 01 / SINGLE',95,205,17,'#fff','700',3);c.restore()}else if(style==='underground'){c.save();c.fillStyle='#c7332b';c.save();c.translate(850,1500);c.rotate(-.12);c.fillRect(-120,-65,240,130);drawText('OUT NOW',-88,12,28,'#fff','900',3);c.restore();c.fillStyle='#191919';drawText('NEW MUSIC / STREET EDITION',100,H-205,15,'#191919','900',2);c.restore()}else{c.save();for(let k=0;k<12;k++){c.strokeStyle='#12151055';c.lineWidth=2;c.beginPath();c.arc(900,260,25+k*25,0,Math.PI*2);c.stroke()}c.fillStyle='#121510';c.fillRect(70,H-185,940,4);drawText('SINGLE / RELEASE 01',70,H-145,17,'#121510','900',4);c.restore()}
+ c.restore();cv.toBlob(async blob=>{if(!blob){alert('No se pudo generar la portada.');return}const filename=(title.toLowerCase().replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'out-now')+'-promo.png';if(share&&navigator.share&&navigator.canShare){try{const file=new File([blob],filename,{type:'image/png'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:projectName(),text:'Nuevo lanzamiento · '+projectName()});$('status').textContent='PORTADA COMPARTIDA ✓';return}}catch(e){if(e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('status').textContent=share?'PORTADA DESCARGADA · COMPÁRTELA EN TUS HISTORIAS':'PORTADA PROMOCIONAL DESCARGADA ✓';},'image/png');};
+ let im=null;if(coverData){im=new Image();im.onload=finish;im.onerror=()=>{im=null;finish()};im.src=coverData}else finish();
+}
+$('generatePromo').onclick=()=>downloadPromoCover(false);$('shareStory').onclick=()=>downloadPromoCover(true);
+
+// Video Studio: animated release visual with reactive spectrum and WebM export
+$('renderVideo').onclick=async()=>{
+ const audio=$('audioPreview'); if(!$('audioFile').files?.[0]){alert('Sube una canción primero para crear el video con audio.');return}
+ if(!window.MediaRecorder){alert('Este navegador no admite grabación de video desde canvas.');return}
+ const W=720,H=1280,duration=Number($('videoDuration').value)||15,style=$('videoStyle').value||'cinematic';const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const ctx=canvas.getContext('2d');const cover=new Image();if(coverData){cover.src=coverData;try{await cover.decode()}catch(e){}}
+ const AC=window.AudioContext||window.webkitAudioContext;let audioCtx,source,analyser,dest;try{audioCtx=new AC();source=audioCtx.createMediaElementSource(audio);analyser=audioCtx.createAnalyser();analyser.fftSize=256;source.connect(analyser);analyser.connect(audioCtx.destination);dest=audioCtx.createMediaStreamDestination();source.connect(dest);await audioCtx.resume()}catch(e){alert('No se pudo preparar el audio. Recarga la página e inténtalo de nuevo.');return}
+ const stream=canvas.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime){alert('No hay formato de grabación compatible en este navegador.');return}
+ const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6500000});let chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(($('title').value||'release').replace(/[^a-z0-9]+/gi,'-').toLowerCase())+'-visualizer.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);$('status').textContent='VIDEO PROMOCIONAL EXPORTADO ✓';audioCtx.close()};
+ const data=new Uint8Array(analyser.frequencyBinCount);let start=performance.now();recorder.start();audio.currentTime=0;await audio.play();function draw(now){let t=(now-start)/1000;if(t>=duration){audio.pause();recorder.stop();return}analyser.getByteFrequencyData(data);let energy=data.reduce((a,b)=>a+b,0)/data.length/255;ctx.fillStyle='#070807';ctx.fillRect(0,0,W,H);let grad=ctx.createRadialGradient(W*.5,H*.48,40,W*.5,H*.48,H*.8);grad.addColorStop(0,style==='pulse'?'#303e1a':'#252525');grad.addColorStop(1,'#030303');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ if(cover.complete&&cover.naturalWidth){let scale=Math.max(W/cover.width,H/cover.height)*(1.02+Math.sin(t*.3)*.035),dw=cover.width*scale,dh=cover.height*scale;ctx.save();ctx.globalAlpha=style==='minimal'?.82:.65;ctx.drawImage(cover,(W-dw)/2+Math.sin(t*.2)*8,(H-dh)/2+Math.cos(t*.17)*10,dw,dh);ctx.restore()}
+ let shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'rgba(0,0,0,.28)');shade.addColorStop(.5,'rgba(0,0,0,.2)');shade.addColorStop(1,'rgba(0,0,0,.88)');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);for(let k=0;k<35;k++){let x=(k*137+t*(style==='pulse'?65:18))%W,y=(k*83+Math.sin(t+k)*28)%H;ctx.fillStyle=`rgba(210,235,170,${.06+energy*.12})`;ctx.beginPath();ctx.arc(x,y,1.5+(k%3),0,Math.PI*2);ctx.fill()}
+ ctx.strokeStyle='rgba(220,240,190,.18)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(54,120);ctx.lineTo(W-54,120);ctx.stroke();ctx.fillStyle='#e5e5df';ctx.font='bold 18px Arial';ctx.fillText('OUT NOW / MUSIC RELEASE',55,90);let title=($('title').value||'NEW RELEASE').toUpperCase(),artist=($('artist').value||'ARTIST').toUpperCase();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font=`900 ${Math.min(74,Math.max(36,700/title.length))}px Arial`;let lines=[],words=title.split(' '),line='';for(let w of words){let test=line?line+' '+w:w;if(ctx.measureText(test).width>W-90&&line){lines.push(line);line=w}else line=test}if(line)lines.push(line);let base=H*.72-lines.length*64;lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,W/2,base+i*65));ctx.fillStyle='#c9c9c0';ctx.font='bold 23px Arial';ctx.fillText(artist,W/2,base+lines.length*65+22);ctx.font='14px Arial';ctx.fillText('LISTEN NOW ↗',W/2,H-85);
+ const n=56,bw=8,gap=4,total=n*(bw+gap);for(let i=0;i<n;i++){let v=data[i*2]||0,h=10+(v/255)*100+energy*20;ctx.fillStyle=style==='pulse'?'#c5f36a':'#e5e5df';ctx.globalAlpha=.45+v/450;ctx.fillRect((W-total)/2+i*(bw+gap),H*.57-h/2,bw,h)}ctx.globalAlpha=1;ctx.textAlign='left';requestAnimationFrame(draw)}requestAnimationFrame(draw);
+};
+$('apply').onclick=()=>{render();saveActiveProject();$('status').textContent='CAMBIOS APLICADOS ✓'};
+$('publish').onclick=()=>{
+ render();
+ saveActiveProject();
+ const previewBlob=new Blob([buildStandalone()],{type:'text/html;charset=utf-8'});
+ const previewUrl=URL.createObjectURL(previewBlob);
+ const tab=window.open(previewUrl,'_blank');
+ if(tab){
+   $('status').textContent='VISTA PÚBLICA ABIERTA ✓';
+   setTimeout(()=>URL.revokeObjectURL(previewUrl),60000);
+ }else{
+   URL.revokeObjectURL(previewUrl);
+   alert('Tu navegador bloqueó la ventana. Permite las ventanas emergentes para abrir la vista pública.');
+ }
+}
+// Navegación por módulos: solo se muestra el contenido del botón elegido.
+ const moduleMeta={
+  projectManager:['MIS LANZAMIENTOS','Administra todos tus lanzamientos desde un solo lugar.'],
+  infoGroup:['INFORMACIÓN','Edita los datos principales que aparecerán en tu página pública.'],
+  promoGroup:['PORTADA / PROMO MAKER','Sube tu portada y crea piezas promocionales para tu lanzamiento.'],
+  platformGroup:['SMART LINK','Configura los botones y enlaces de tus plataformas musicales.'],
+  countdownGroup:['COUNTDOWN','Prepara la cuenta atrás para la fecha de estreno.'],
+  visualizerGroup:['VISUALIZER / VIDEO STUDIO','Carga tu canción y prepara un video promocional.'],
+  socialGroup:['REDES SOCIALES','Añade los enlaces a tus perfiles oficiales.'],
+  designGroup:['DISEÑO','Personaliza los colores y la apariencia de tu página.'],
+  projectToolsGroup:['PROYECTO Y EXPORTACIÓN','Guarda tu trabajo o exporta la página pública.']
+ };
+ function openModule(id){
+  const target=$(id);if(!target)return;
+  $('homeDashboard').hidden=true;$('moduleWorkspace').hidden=false;
+  document.querySelectorAll('.editor .group').forEach(g=>g.classList.toggle('module-visible',g.id===id));
+  $('moduleHeading').textContent=moduleMeta[id]?.[0]||'MÓDULO';
+  $('moduleDescription').textContent=moduleMeta[id]?.[1]||'';
+  $('moduleWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ document.querySelectorAll('.dashboard-card').forEach(btn=>btn.addEventListener('click',()=>openModule(btn.dataset.target)));
+ $('backHome').addEventListener('click',()=>{
+  document.querySelectorAll('.editor .group').forEach(g=>g.classList.remove('module-visible'));
+  $('moduleWorkspace').hidden=true;$('homeDashboard').hidden=false;
+  $('homeDashboard').scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ // Countdown calculation
+ function updateCountdown(){const date=$('releaseDate').value;if(!date){$('countdownResult').textContent='Selecciona la fecha de tu lanzamiento para calcular la cuenta atrás.';return}const target=new Date(date+'T00:00:00'),now=new Date(),days=Math.ceil((target-now)/(1000*60*60*24));$('countdownResult').textContent=days>0?`FALTAN ${days} DÍA${days===1?'':'S'} PARA EL LANZAMIENTO`:days===0?'¡EL LANZAMIENTO ES HOY!':'El lanzamiento ya pasó.'}
+ $('releaseDate').addEventListener('change',updateCountdown);
+ $('countdownPromo').onclick=()=>{if(!$('releaseDate').value){alert('Selecciona primero la fecha del lanzamiento.');return}updateCountdown();$('subtitle').value=$('countdownResult').textContent.toUpperCase();$('promoStyle').value='editorial';render();downloadPromoCover(false)};
+ $('countdownToday').onclick=()=>{$('subtitle').value='LANZAMIENTO HOY';$('promoStyle').value='noir';render();downloadPromoCover(false);$('countdownResult').textContent='LANZAMIENTO HOY · Disponible en tus plataformas.'};
+ // Promo pack: four variants, downloaded one by one
+ $('promoPack').onclick=()=>{const original=$('promoStyle').value,styles=['editorial','noir','underground','lime'];let i=0;const next=()=>{if(i>=styles.length){$('promoStyle').value=original;render();$('status').textContent='PACK PROMOCIONAL GENERADO ✓';return} $('promoStyle').value=styles[i++];downloadPromoCover(false);setTimeout(next,1400)};next()};
+ // Audio preview and animated bars
+ $('audioFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const player=$('audioPreview');if(player.dataset.url)URL.revokeObjectURL(player.dataset.url);const url=URL.createObjectURL(f);player.src=url;player.dataset.url=url;player.style.display='block';$('wavePreview').classList.remove('paused')});
+ $('audioPreview').addEventListener('play',()=>$('wavePreview').classList.remove('paused'));$('audioPreview').addEventListener('pause',()=>$('wavePreview').classList.add('paused'));
+ renderPlatformEditor();render();
+try{projects=JSON.parse(localStorage.getItem('outnow-projects')||'[]');activeProjectId=localStorage.getItem('outnow-active-project')||'';if(!projects.length){let old=localStorage.getItem('outnow-project');let state=old?JSON.parse(old):snapshot();activeProjectId=String(Date.now());projects=[{id:activeProjectId,name:(state.data?.title||'Mi lanzamiento')+' — '+(state.data?.artist||''),state}]}if(!projects.some(p=>p.id===activeProjectId))activeProjectId=projects[0].id;let active=projects.find(p=>p.id===activeProjectId);if(active)load(active.state);renderProjectSelect();persistProjects()}catch(e){projects=[{id:String(Date.now()),name:'Mi lanzamiento',state:snapshot()}];activeProjectId=projects[0].id;renderProjectSelect()}
+</script>
+</body></html>
